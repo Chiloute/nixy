@@ -25,7 +25,7 @@ in
     ../../home/programs/gui/spicetify
 
     ## TUI
-    inputs.nvf-config.homeManagerModules.default
+    inputs.nvf-config.homeModules.default
     ../../home/programs/tui/ghostty
     ../../home/programs/tui/ilovetui
     ../../home/programs/tui/shell

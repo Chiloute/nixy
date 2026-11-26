@@ -5,7 +5,7 @@
 }: {
   imports = [
     ## TUI
-    inputs.nvf-config.homeManagerModules.default
+    inputs.nvf-config.homeModules.default
     ../../home/programs/tui/ilovetui
     ../../home/programs/tui/shell
     ../../home/programs/tui/git
