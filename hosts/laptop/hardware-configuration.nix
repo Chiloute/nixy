@@ -13,18 +13,7 @@
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
-  fileSystems."/" =
-    { device = "/dev/mapper/luks-61744d98-361e-48b7-8c56-f9411e45ad7f";
-      fsType = "ext4";
-    };
-
-  boot.initrd.luks.devices."luks-61744d98-361e-48b7-8c56-f9411e45ad7f".device = "/dev/disk/by-uuid/61744d98-361e-48b7-8c56-f9411e45ad7f";
-
-  fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/0C33-701A";
-      fsType = "vfat";
-      options = [ "fmask=0077" "dmask=0077" ];
-    };
+  # Filesystems and LUKS are declared in disko.nix.
 
   swapDevices = [ ];
 
