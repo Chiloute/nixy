@@ -1,14 +1,26 @@
-# Impermanence layout for nvme0n1p5 ONLY (partlabel "root").
-# The disk is shared with Windows: never point disko at the whole disk,
-# and never let it touch the ESP (nvme0n1p1, also holds the Windows bootloader).
+# Impermanence layout for the NixOS partitions ONLY (partlabels "nixboot" and "root").
+# The disk is shared with Windows: never point disko at the whole disk.
+# Partitions are created by hand with sgdisk (see docs/IMPERMANENCE.md); disko only formats them.
 # "/" is a tmpfs; only /nix, /persist and /home survive a reboot.
-# When importing: drop fileSystems."/" and the luks-6174... device from hardware-configuration.nix
-# and configuration.nix, otherwise the initrd waits for an ext4 volume that no longer exists.
 {
   disko.devices = {
     nodev."/" = {
       fsType = "tmpfs";
       mountOptions = ["defaults" "size=4G" "mode=755"];
+    };
+
+    # Dedicated 2G ESP for Limine + kernels. The original 260M ESP (nvme0n1p1) stays
+    # untouched for the Windows Boot Manager; Limine chainloads it by partition GUID.
+    disk.boot = {
+      type = "disk";
+      device = "/dev/disk/by-partlabel/nixboot";
+      content = {
+        type = "filesystem";
+        format = "vfat";
+        extraArgs = ["-F" "32" "-n" "NIXBOOT"];
+        mountpoint = "/boot";
+        mountOptions = ["fmask=0077" "dmask=0077"];
+      };
     };
 
     disk.nixos = {
@@ -41,12 +53,5 @@
         };
       };
     };
-  };
-
-  # ESP stays as it is today (not managed by disko).
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/0C33-701A";
-    fsType = "vfat";
-    options = ["fmask=0077" "dmask=0077"];
   };
 }

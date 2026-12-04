@@ -43,10 +43,10 @@
       default = nvim;
     });
 
-    homeManagerModules = rec {
+    homeModules = rec {
       nvim = {
         imports = [
-          nvf.homeManagerModules.default
+          nvf.homeModules.default
           ./default.nix
         ];
       };

@@ -3,22 +3,23 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   defaultApps = {
-    text = ["nvim-ghostty.desktop"];
-    code = ["nvim-ghostty.desktop"];
-    image = ["imv-dir.desktop"];
-    audio = ["org.videolan.VLC.desktop"];
-    video = ["org.videolan.VLC.desktop"];
-    directory = ["elio.desktop"];
-    office = ["onlyoffice-desktopeditors.desktop"];
-    pdf = ["org.pwmt.zathura.desktop"];
-    archive = ["elio.desktop"];
-    browser = ["helium.desktop"];
+    text = [ "nvim-ghostty.desktop" ];
+    code = [ "nvim-ghostty.desktop" ];
+    image = [ "imv-dir.desktop" ];
+    audio = [ "org.videolan.VLC.desktop" ];
+    video = [ "org.videolan.VLC.desktop" ];
+    directory = [ "elio.desktop" ];
+    office = [ "onlyoffice-desktopeditors.desktop" ];
+    pdf = [ "org.pwmt.zathura.desktop" ];
+    archive = [ "elio.desktop" ];
+    browser = [ "helium.desktop" ];
   };
 
   mimeMap = {
-    text = ["text/plain"];
+    text = [ "text/plain" ];
     code = [
       "text/x-csrc"
       "text/x-chdr"
@@ -79,7 +80,7 @@
       "video/x-matroska"
       "video/x-msvideo"
     ];
-    directory = ["inode/directory"];
+    directory = [ "inode/directory" ];
     office = [
       "application/vnd.oasis.opendocument.text"
       "application/vnd.oasis.opendocument.spreadsheet"
@@ -92,7 +93,7 @@
       "application/vnd.ms-powerpoint"
       "application/rtf"
     ];
-    pdf = ["application/pdf"];
+    pdf = [ "application/pdf" ];
     archive = [
       "application/zip"
       "application/x-rar-compressed"
@@ -119,19 +120,21 @@
     desktopName = "Neovim (Ghostty)";
     exec = ''${pkgs.ghostty}/bin/ghostty +new-window --title="Neovim Editor" -e nvim %F'';
     terminal = false;
-    categories = ["Development" "TextEditor"];
+    categories = [
+      "Development"
+      "TextEditor"
+    ];
     mimeTypes = mimeMap.code ++ mimeMap.text;
   };
 
   associations = lib.listToAttrs (
     lib.flatten (
-      lib.mapAttrsToList
-      (key: map (type: lib.nameValuePair type defaultApps.${key}))
-      mimeMap
+      lib.mapAttrsToList (key: map (type: lib.nameValuePair type defaultApps.${key})) mimeMap
     )
   );
-in {
-  home.packages = [nvim-ghostty];
+in
+{
+  home.packages = [ nvim-ghostty ];
 
   xdg = {
     configFile."mimeapps.list".force = true;
@@ -151,6 +154,7 @@ in {
       extraConfig = {
         NOTES = "${config.home.homeDirectory}/Notes";
         CYBER = "${config.home.homeDirectory}/Cyber";
+        DEV = "${config.home.homeDirectory}/dev";
       };
     };
   };

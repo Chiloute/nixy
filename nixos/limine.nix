@@ -16,12 +16,13 @@
         enable = true;
         # Before enable secure boot option you need
         secureBoot.enable = true;
-        maxGenerations = 3;
+        maxGenerations = 5; # ~61M each (kernel + initrd) on the 2G ESP
         secureBoot.sbctl = pkgs.sbctl;
+        # Windows lives on the original ESP (nvme0n1p1 PARTUUID), not on Limine's own /boot.
         extraEntries = ''
           /Windows
             protocol: efi
-            path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+            path: guid(9541b780-62f8-45e9-882d-b1a5bd498e19):/EFI/Microsoft/Boot/bootmgfw.efi
         '';
       };
     };

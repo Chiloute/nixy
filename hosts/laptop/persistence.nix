@@ -16,6 +16,8 @@
       "/var/lib/NetworkManager" # leases, seen networks
       "/var/lib/bluetooth" # Bluetooth pairings
       "/var/lib/nixos" # keeps uid/gid stable across boots
+      "/var/lib/vpn-tui" # VPN profiles imported in vpn-tui
+      "/var/lib/systemd/rfkill" # Wi-Fi/Bluetooth on/off state
       "/var/lib/sbctl" # Secure Boot keys: losing them means re-enrolling in the firmware
       "/var/lib/fprint" # enrolled fingerprints
       "/var/lib/fwupd"

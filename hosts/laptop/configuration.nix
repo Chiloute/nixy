@@ -28,14 +28,10 @@
 
     # You should let those lines as is
     ./hardware-configuration.nix
+    ./disko.nix # also declares the LUKS device (TRIM + no workqueues)
+    ./persistence.nix
     ./variables.nix
   ];
-
-  # TRIM through LUKS (fstrim never reached the SSD) and skip dm-crypt workqueues on NVMe.
-  boot.initrd.luks.devices."luks-61744d98-361e-48b7-8c56-f9411e45ad7f" = {
-    allowDiscards = true;
-    bypassWorkqueues = true;
-  };
 
   home-manager.users."${config.var.username}" = import ./home.nix;
 

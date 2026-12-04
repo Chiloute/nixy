@@ -10,7 +10,9 @@
 
     # Backup
     thunar
+    veracrypt
     gnome-text-editor
     obsidian
+    zathura
   ];
 }

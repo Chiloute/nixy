@@ -3,22 +3,29 @@
   config,
   inputs,
   ...
-}: let
+}:
+let
   c = config.lib.stylix.colors;
   # Upstream nix/package.nix misses sqlite (links -lsqlite3 since 1.15.0)
   elio = inputs.elio.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    buildInputs = old.buildInputs ++ [pkgs.sqlite];
+    buildInputs = old.buildInputs ++ [ pkgs.sqlite ];
   });
-in {
-  home.packages = [elio];
+in
+{
+  home.packages = [ elio ];
 
   xdg.desktopEntries.elio = {
     name = "elio";
     exec = "${pkgs.ghostty}/bin/ghostty +new-window -e ${elio}/bin/elio %f";
     terminal = false;
     icon = "elio";
-    mimeType = ["inode/directory"];
-    categories = ["System" "FileManager" "FileTools" "ConsoleOnly"];
+    mimeType = [ "inode/directory" ];
+    categories = [
+      "System"
+      "FileManager"
+      "FileTools"
+      "ConsoleOnly"
+    ];
   };
 
   xdg.configFile."elio/config.toml".text = ''
@@ -30,7 +37,7 @@ in {
       "pictures",
       { title = "Notes", path = "~/Notes" },
       { title = "Cyber", path = "~/Cyber" },
-      { title = "Projects", path = "~/Projects" },
+      { title = "Projects", path = "~/dev" },
       { title = "NixOS Config", path = "~/.config/nixos" },
       "trash",
     ]
