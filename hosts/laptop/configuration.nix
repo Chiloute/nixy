@@ -24,7 +24,7 @@
     ../../nixos/fprintd.nix
     ../../nixos/libvirt.nix
     ./usbguard.nix
-    ../../nixos/vpn-tui.nix
+    #../../nixos/vpn-tui.nix
 
     # You should let those lines as is
     ./hardware-configuration.nix
