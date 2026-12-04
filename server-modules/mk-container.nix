@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  pkgs-unstable,
 }:
 # Returns a NixOS module (attrset), to be used in `imports`.
 #
@@ -43,27 +44,26 @@ in {
           hostAddress = hostIp;
           localAddress = containerIp;
           inherit bindMounts;
+          specialArgs = {inherit pkgs-unstable;};
           config = {...}: {
             imports = [
               nixosConfig
               nginxHardening
             ];
             networking.nameservers = lib.mkIf internet [
-              "1.1.1.1"
-              "1.0.0.1"
+              "${hostIp}"
             ];
           };
         };
       }
       // (lib.optionalAttrs internet {
-        boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkDefault true;
         networking.nat = {
           enable = true;
           externalInterface = externalInterface;
           internalInterfaces = ["ve-${name}"];
         };
-        # CONTAINER-FWD (defined by another module) blocks all forwarding by default.
-        # Insert rules in FORWARD before it: allow return traffic, block LAN, allow internet.
+        # FORWARD policy is DROP (firewall.nix). Insert rules on top: allow return traffic,
+        # block LAN and other containers (10/8), allow internet.
         networking.firewall.extraCommands = ''
           iptables -I FORWARD 1 -s ${containerIp} -m conntrack --ctstate NEW -j ACCEPT
           iptables -I FORWARD 1 -s ${containerIp} -d 192.168.0.0/16 -j DROP

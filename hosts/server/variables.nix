@@ -5,7 +5,7 @@
 }: {
   imports = [
     # Choose your theme here:
-    ../../themes/darkviolet.nix
+    ../../themes/nixy.nix
   ];
 
   config.var = {
@@ -28,8 +28,8 @@
     autoGarbageCollector = true;
 
     domain = "chiloute.fr";
-    tunnelId = "7a6da639-9222-4e7f-8c1e-2ec4d75ce4fb";
-    networkInterface = "enp3s0";
+    tunnelId = "c31fc28a-786a-4b39-98e5-f9a1a00dc40e";
+    networkInterface = "eno1";
   };
 
   # Let this here

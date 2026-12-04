@@ -3,11 +3,13 @@
   pkgs,
   config,
   ...
-}: {
+}:
+{
   options.theme = lib.mkOption {
     type = lib.types.attrs;
     default = {
       rounding = 25;
+      bar-height = 36;
       gaps-in = 10;
       gaps-out = 10 * 2;
       active-opacity = 0.99;
@@ -45,8 +47,8 @@
     };
 
     cursor = {
-      name = "BreezeX-RosePine-Linux";
-      package = pkgs.rose-pine-cursor;
+      name = "catppuccin-mocha-lavender-cursors";
+      package = pkgs.catppuccin-cursors.mochaLavender;
       size = 20;
     };
 
@@ -75,8 +77,8 @@
     polarity = "dark";
 
     image = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/anotherhadi/awesome-wallpapers/refs/heads/main/app/static/wallpapers/leef_dark_purple_minimalist.png";
-      sha256 = "sha256-q6ufFdC/tMSb+mllw7XhilkAObemXXyps2SBlnMt7mY=";
+      url = "https://raw.githubusercontent.com/anotherhadi/awesome-wallpapers/refs/heads/main/wallpapers/the-cloud-is-hidding-the-moon_dark.png";
+      sha256 = "sha256-EEH2cHsVromD+X5VFF3YObNuSSRbDnpfqEN6fjCztbc=";
     };
   };
 }

@@ -1,200 +1,149 @@
 {
-  pkgs-stable,
+  pkgs,
   lib,
   config,
+  scripts,
   ...
 }: let
   colors = config.lib.stylix.colors;
+  border-size = config.theme.border-size;
+  inherit (import ./lua.nix {inherit lib;}) exec;
+  ipc = cmd: exec "noctalia msg ${cmd}";
 
   mkMenu = menu: let
-    configFile = pkgs-stable.writeText "config.yaml" (
+    configFile = pkgs.writeText "config.yaml" (
       lib.generators.toYAML {} {
-        anchor = "bottom-right";
-        border = "#${colors.base0D}80";
-        background = "#${colors.base01}EE";
+        anchor = "top";
+        border = "#${colors.base0D}EE";
+        border_width = border-size;
+        background = "#${colors.base01}FF";
         color = "#${colors.base05}";
-        margin_right = 15;
-        margin_bottom = 15;
+        margin_top = 0;
         rows_per_column = 5;
 
         inherit menu;
       }
     );
   in
-    pkgs-stable.writeShellScriptBin "menu" ''
-      exec ${lib.getExe pkgs-stable.wlr-which-key} ${configFile}
+    pkgs.writeShellScriptBin "menu" ''
+      # Toggle: if wlr-which-key is already open, closing it is all this run should do.
+      if ${pkgs.procps}/bin/pkill -x wlr-which-key; then
+        exit 0
+      fi
+      exec ${lib.getExe pkgs.wlr-which-key} ${configFile}
     '';
+
+  appsMenu = lib.getExe (mkMenu [
+    {
+      key = "p";
+      desc = "Proton Pass";
+      cmd = "${pkgs.proton-pass}/bin/proton-pass";
+    }
+    {
+      key = "v";
+      desc = "Proton VPN";
+      cmd = "${pkgs.proton-vpn}/bin/protonvpn-app";
+    }
+    {
+      key = "m";
+      desc = "Proton Mail";
+      cmd = "${config.programs.helium.package}/bin/helium 'https://mail.proton.me/'";
+    }
+    {
+      key = "o";
+      desc = "Obsidian";
+      cmd = "obsidian"; # sandboxed wrapper from PATH (gui/sandboxed.nix)
+    }
+    {
+      key = "s";
+      desc = "Signal";
+      cmd = "signal-desktop"; # sandboxed wrapper from PATH
+    }
+
+    {
+      key = "b";
+      desc = "Helium";
+      cmd = "${config.programs.helium.package}/bin/helium";
+    }
+    {
+      key = "d";
+      desc = "Discord";
+      cmd = "discord"; # sandboxed wrapper from PATH (gui/sandboxed.nix)
+    }
+  ]);
+
 in {
-  wayland.windowManager.hyprland.settings = {
-    "$mod" = "SUPER";
-    "$shiftMod" = "SUPER_SHIFT";
+  wayland.windowManager.hyprland.extraConfig = ''
+    local mod = "SUPER"
 
-    bind =
-      [
-        # Applications
-        (
-          "$shiftMod, A, exec, "
-          + lib.getExe (mkMenu [
-            {
-              key = "a";
-              desc = "Proton Authenticator";
-              cmd = "env WEBKIT_DISABLE_COMPOSITING_MODE=1 ${pkgs-stable.proton-authenticator}/bin/proton-authenticator";
-            }
-            {
-              key = "p";
-              desc = "Proton Pass";
-              cmd = "${pkgs-stable.proton-pass}/bin/proton-pass";
-            }
-            {
-              key = "v";
-              desc = "Proton VPN";
-              cmd = "${pkgs-stable.proton-vpn}/bin/protonvpn-app";
-            }
-            {
-              key = "c";
-              desc = "Proton Calendar";
-              cmd = "zen-beta 'https://calendar.proton.me/'";
-            }
-            {
-              key = "m";
-              desc = "Proton Mail";
-              cmd = "zen-beta 'https://mail.proton.me/'";
-            }
-            {
-              key = "o";
-              desc = "Obsidian";
-              cmd = "${pkgs-stable.obsidian}/bin/obsidian";
-            }
-            {
-              key = "s";
-              desc = "Signal";
-              cmd = "${pkgs-stable.signal-desktop}/bin/signal-desktop";
-            }
+    -- Applications
+    hl.bind(mod .. " + SHIFT + A", ${exec appsMenu})
 
-            {
-              key = "b";
-              desc = "zen-beta";
-              cmd = "zen-beta";
-            }
-          ])
-        )
+    -- Web links
+    hl.bind(mod .. " + B", ${exec "uwsm app -- ${config.programs.helium.package}/bin/helium"})
 
-        # Web links
-        "$mod,B, exec, uwsm app -- zen-beta" # Browser (Qutebrowser)
+    -- Power
+    hl.bind(mod .. " + X", ${ipc "panel-toggle session"}) -- Powermenu
 
-        # Power
-        "$mod, X, global, caelestia:session" # Powermenu
-        (
-          "$shiftMod, X, exec, "
-          + lib.getExe (mkMenu [
-            {
-              key = "l";
-              desc = "Lock";
-              cmd = "hyprctl dispatch global caelestia:lock";
-            }
-            {
-              key = "s";
-              desc = "Suspend";
-              cmd = "systemctl suspend";
-            }
-            {
-              key = "r";
-              desc = "Reboot";
-              cmd = "systemctl reboot";
-            }
-            {
-              key = "p";
-              desc = "Power Off";
-              cmd = "systemctl poweroff";
-            }
-            {
-              key = "n";
-              desc = "Nightshift";
-              cmd = "nightshift-toggle";
-            }
-            {
-              key = "c";
-              desc = "Restart caelestia";
-              cmd = "hyprctl dispatch exec 'caelestia-shell kill | sleep 1 | caelestia-shell'";
-            }
-          ])
-        )
+    -- Quick launch
+    hl.bind(mod .. " + RETURN", ${exec "${pkgs.ghostty}/bin/ghostty +new-window"}) -- Ghostty (terminal, via daemon D-Bus)
+    hl.bind(mod .. " + E", ${exec "${pkgs.ghostty}/bin/ghostty +new-window -e elio"}) -- Elio
+    hl.bind(mod .. " + SPACE", ${ipc "panel-toggle launcher"}) -- Launcher (toggle)
+    hl.bind(mod .. " + N", ${ipc "panel-toggle control-center notifications"}) -- Notification center
+    hl.bind(mod .. " + comma", ${ipc "settings-toggle"}) -- Noctalia settings
 
-        # Quick launch
-        "$mod,RETURN, exec, uwsm app -- ${pkgs-stable.ghostty}/bin/ghostty" # Ghostty (terminal)
-        "$mod,E, exec,  uwsm app -- ${pkgs-stable.thunar}/bin/thunar" # Thunar
-        "$shiftMod, E, exec, pkill fuzzel || caelestia emoji -p" # Emoji picker
-        "$mod, SPACE, global, caelestia:launcher" # Launcher
-        "$mod, N, exec, caelestia shell drawers toggle sidebar" # Sidebar (Notifications, quick actions)
-        "$mod, D, exec, caelestia shell drawers toggle dashboard" # Dashboard
+    -- Windows
+    hl.bind(mod .. " + Q", hl.dsp.window.close())
+    hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
+    hl.bind(mod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+    hl.bind(mod .. " + SHIFT + SPACE", ${exec "${scripts.focus-toggle}/bin/focus-toggle"}) -- Toggle focus mode
+    hl.bind(mod .. " + P", ${ipc "panel-toggle profidev/hypr-screen-mirror:panel"}) -- Screen mirroring panel
+    hl.bind("XF86Display", ${ipc "panel-toggle profidev/hypr-screen-mirror:panel"}) -- ThinkPad Fn+F7
 
-        # Windows
-        "$mod,Q, killactive," # Close window
-        "$mod,F, fullscreen" # Toggle Fullscreen
-        "$shiftMod,F, togglefloating," # Toggle Floating
+    -- Focus
+    hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))
+    hl.bind(mod .. " + J", hl.dsp.focus({ direction = "down" }))
+    hl.bind(mod .. " + K", hl.dsp.focus({ direction = "up" }))
+    hl.bind(mod .. " + L", hl.dsp.focus({ direction = "right" }))
+    hl.bind(mod .. " + SHIFT + H", hl.dsp.focus({ monitor = "-1" }))
+    hl.bind(mod .. " + SHIFT + J", hl.dsp.layout("removemaster"))
+    hl.bind(mod .. " + SHIFT + K", hl.dsp.layout("addmaster"))
+    hl.bind(mod .. " + SHIFT + L", hl.dsp.focus({ monitor = "+1" }))
 
-        # Focus Windows
-        "$mod,H, movefocus, l" # Move focus left
-        "$mod,J, movefocus, d" # Move focus Down
-        "$mod,K, movefocus, u" # Move focus Up
-        "$mod,L, movefocus, r" # Move focus Right
-        "$shiftMod,H, focusmonitor, -1" # Focus previous monitor
-        "$shiftMod,J, layoutmsg, removemaster" # Remove from master
-        "$shiftMod,K, layoutmsg, addmaster" # Add to master
-        "$shiftMod,L, focusmonitor, 1" # Focus next monitor
+    -- Special workspaces
+    hl.bind(mod .. " + S", hl.dsp.workspace.toggle_special("scratch"))
+    hl.bind(mod .. " + CTRL + S", hl.dsp.window.move({ workspace = "special:scratch" }))
 
-        # Utilities
-        "$shiftMod, SPACE, exec, caelestia shell gameMode toggle" # Toggle Focus/Game mode
-        "$shiftMod, S, global, caelestia:screenshotFreeze" # Capture region (freeze)
-        ", Print, global, caelestia:screenshotFreeze" # Capture region (freeze)
-        "$shiftMod+Alt, S, global, caelestia:screenshot" # Capture region
-      ]
-      ++ (builtins.concatLists (
-        builtins.genList (
-          i: let
-            ws = i + 1;
-          in [
-            "$mod,code:1${toString i}, workspace, ${toString ws}"
-            "$mod SHIFT,code:1${toString i}, movetoworkspace, ${toString ws}"
-          ]
-        )
-        9
-      ));
+    -- Utilities
+    -- Screenshots (Noctalia: frozen screen, clipboard + ~/Pictures)
+    hl.bind(mod .. " + SHIFT + S", ${ipc "screenshot-region --annotate"}) -- Region + annotate
+    hl.bind("Print", ${ipc "screenshot-region --annotate"})
+    hl.bind("SHIFT + Print", ${ipc "screenshot-region"}) -- Region, no editor
+    hl.bind(mod .. " + Print", ${ipc "screenshot-window"})
+    hl.bind(mod .. " + SHIFT + Print", ${ipc "screenshot-fullscreen pick"})
 
-    bindm = [
-      "$mod,mouse:272, movewindow" # Move Window (mouse)
-      "$mod,R, resizewindow" # Resize Window (mouse)
-    ];
+    -- Workspaces 1-9 on the number row by keycode (code:10..18), layout-independent
+    for i = 1, 9 do
+      hl.bind(mod .. " + code:" .. (9 + i), hl.dsp.focus({ workspace = i }))
+      hl.bind(mod .. " + SHIFT + code:" .. (9 + i), hl.dsp.window.move({ workspace = i }))
+    end
 
-    bindl = [
-      # Brightness
-      ", XF86MonBrightnessUp, global, caelestia:brightnessUp"
-      ", XF86MonBrightnessDown, global, caelestia:brightnessDown"
+    -- Mouse
+    hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+    hl.bind(mod .. " + R", hl.dsp.window.resize(), { mouse = true })
 
-      # Media
-      ", XF86AudioPlay, global, caelestia:mediaToggle"
-      ", XF86AudioPause, global, caelestia:mediaToggle"
-      ", XF86AudioNext, global, caelestia:mediaNext"
-      ", XF86AudioPrev, global, caelestia:mediaPrev"
-      ", XF86AudioStop, global, caelestia:mediaStop"
-
-      # Sound
-      ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-      ", XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" # Mic mute (F4) — LED handled by kernel audio-micmute trigger
-      ", XF86AudioRaiseVolume, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
-      ", XF86AudioLowerVolume, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-    ];
-
-    bindin = [
-      # Launcher
-      "$mod, mouse:272, global, caelestia:launcherInterrupt"
-      "$mod, mouse:273, global, caelestia:launcherInterrupt"
-      "$mod, mouse:274, global, caelestia:launcherInterrupt"
-      "$mod, mouse:275, global, caelestia:launcherInterrupt"
-      "$mod, mouse:276, global, caelestia:launcherInterrupt"
-      "$mod, mouse:277, global, caelestia:launcherInterrupt"
-      "$mod, mouse_up, global, caelestia:launcherInterrupt"
-      "$mod, mouse_down, global, caelestia:launcherInterrupt"
-    ];
-  };
+    -- Brightness, media and sound keys keep working on the lock screen
+    local locked = { locked = true }
+    hl.bind("XF86MonBrightnessUp", ${ipc "brightness-up"}, locked)
+    hl.bind("XF86MonBrightnessDown", ${ipc "brightness-down"}, locked)
+    hl.bind("XF86AudioPlay", ${exec "${pkgs.playerctl}/bin/playerctl play-pause"}, locked)
+    hl.bind("XF86AudioPause", ${exec "${pkgs.playerctl}/bin/playerctl play-pause"}, locked)
+    hl.bind("XF86AudioNext", ${exec "${pkgs.playerctl}/bin/playerctl next"}, locked)
+    hl.bind("XF86AudioPrev", ${exec "${pkgs.playerctl}/bin/playerctl previous"}, locked)
+    hl.bind("XF86AudioStop", ${exec "${pkgs.playerctl}/bin/playerctl stop"}, locked)
+    hl.bind("XF86AudioMute", ${ipc "volume-mute"}, locked)
+    hl.bind("XF86AudioRaiseVolume", ${ipc "volume-up"}, locked)
+    hl.bind("XF86AudioLowerVolume", ${ipc "volume-down"}, locked)
+    hl.bind("XF86AudioMicMute", ${ipc "mic-mute"}, locked)
+  '';
 }

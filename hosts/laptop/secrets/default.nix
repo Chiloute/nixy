@@ -4,6 +4,7 @@
   inputs,
   pkgs,
   config,
+  lib,
   ...
 }: let
   home = config.home.homeDirectory;
@@ -11,16 +12,37 @@ in {
   imports = [inputs.sops-nix.homeManagerModules.sops];
 
   sops = {
-    age.keyFile = "/home/chiloute/.config/sops/age/keys.txt";
+    age.keyFile = "${home}/.config/sops/age/keys.txt";
     defaultSopsFile = ./secrets.yaml;
     secrets = {
-      sshconfig = {path = "/home/chiloute/.ssh/config";};
-      key = {path = "/home/chiloute/.ssh/key";};
-      srv_key = {path = "/home/chiloute/.ssh/srv_key";};
-      ec_key = {path = "/home/chiloute/.ssh/ec_key";};
-      ec_key_pub = {path = "/home/chiloute/.ssh/ec_key.pub";};
-      signing_key_pub = {path = "/home/chiloute/.ssh/sign_key.pub";};
-      signing_key_prv = {path = "/home/chiloute/.ssh/sign_key";};
+      sshconfig = {
+        mode = "0600";
+        path = "${home}/.ssh/config";
+      };
+      github = {
+        mode = "0600";
+        path = "${home}/.ssh/github";
+      };
+      github_pub = {
+        mode = "0600";
+        path = "${home}/.ssh/github.pub";
+      };
+      gitlab = {
+        mode = "0600";
+        path = "${home}/.ssh/gitlab";
+      };
+      gitlab_pub = {
+        mode = "0600";
+        path = "${home}/.ssh/gitlab.pub";
+      };
+      pearl_pub = {
+        mode = "0600";
+        path = "${home}/.ssh/pearl.pub";
+      };
+      pearl = {
+        mode = "0600";
+        path = "${home}/.ssh/pearl";
+      };
     };
   };
 
@@ -37,6 +59,7 @@ in {
         key_groups:
           - age:
             - *server
+            - *primary
   '';
 
   systemd.user.services.mbsync.Unit.After = ["sops-nix.service"];
@@ -45,5 +68,7 @@ in {
     age
   ];
 
-  wayland.windowManager.hyprland.settings.exec-once = ["systemctl --user start sops-nix"];
+  wayland.windowManager.hyprland.settings.on = [
+    ((import ../../../home/system/hyprland/lua.nix {inherit lib;}).onStart "systemctl --user start sops-nix")
+  ];
 }

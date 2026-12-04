@@ -2,7 +2,7 @@
 # It allows exposing services securely via Cloudflare Tunnel
 {
   config,
-  pkgs,
+  pkgs-unstable,
   ...
 }: {
   sops.secrets.cloudflared-token.mode = "0400";
@@ -20,7 +20,7 @@
     };
   };
 
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = with pkgs-unstable; [
     cloudflared
   ];
 
@@ -28,6 +28,9 @@
     wantedBy = ["multi-user.target"];
     after = ["network-online.target"];
     wants = ["network-online.target"];
+    startLimitIntervalSec = 300;
+    startLimitBurst = 10;
+    serviceConfig.RestartSec = "5s";
   };
 
   # At the moment (2025), for support of browser rendering of the tunnels, this line is required:

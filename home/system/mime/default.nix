@@ -1,30 +1,25 @@
-# Mime type associations for the system.
 {
+  config,
   lib,
-  pkgs-stable,
+  pkgs,
   ...
 }:
-with lib; let
+let
   defaultApps = {
-    # check desktop files here: `ls $(echo $XDG_DATA_DIRS| sed "s/:/ /g")`
-    text = [
-      # "org.gnome.TextEditor.desktop"
-      "nvim-ghostty.desktop"
-    ];
-    code = ["nvim-ghostty.desktop"];
-    image = ["imv-dir.desktop"];
-    audio = ["mpv.desktop"];
-    video = ["mpv.desktop"];
-    directory = ["thunar.desktop"];
-    office = ["libreoffice.desktop"];
-    pdf = ["zathura.desktop"];
-    terminal = ["ghostty.desktop"];
-    archive = ["xarchiver.desktop"];
-    browser = ["helium.desktop"];
+    text = [ "nvim-ghostty.desktop" ];
+    code = [ "nvim-ghostty.desktop" ];
+    image = [ "imv-dir.desktop" ];
+    audio = [ "org.videolan.VLC.desktop" ];
+    video = [ "org.videolan.VLC.desktop" ];
+    directory = [ "elio.desktop" ];
+    office = [ "onlyoffice-desktopeditors.desktop" ];
+    pdf = [ "org.pwmt.zathura.desktop" ];
+    archive = [ "elio.desktop" ];
+    browser = [ "helium.desktop" ];
   };
 
   mimeMap = {
-    text = ["text/plain"];
+    text = [ "text/plain" ];
     code = [
       "text/x-csrc"
       "text/x-chdr"
@@ -34,7 +29,6 @@ with lib; let
       "text/x-go"
       "text/x-java"
       "text/x-csharp"
-
       "text/x-python"
       "application/x-shellscript"
       "text/javascript"
@@ -42,7 +36,6 @@ with lib; let
       "text/css"
       "text/x-php"
       "text/x-ruby"
-
       "application/json"
       "application/xml"
       "text/xml"
@@ -51,11 +44,8 @@ with lib; let
       "application/toml"
       "text/x-nix"
       "text/markdown"
-
       "text/x-dockerfile"
-      "application/x-yaml"
       "text/x-terraform"
-
       "application/x-perl"
       "text/x-lua"
       "text/x-haskell"
@@ -90,7 +80,7 @@ with lib; let
       "video/x-matroska"
       "video/x-msvideo"
     ];
-    directory = ["inode/directory"];
+    directory = [ "inode/directory" ];
     office = [
       "application/vnd.oasis.opendocument.text"
       "application/vnd.oasis.opendocument.spreadsheet"
@@ -103,13 +93,18 @@ with lib; let
       "application/vnd.ms-powerpoint"
       "application/rtf"
     ];
-    pdf = ["application/pdf"];
-    terminal = ["terminal"];
+    pdf = [ "application/pdf" ];
     archive = [
       "application/zip"
-      "application/rar"
-      "application/7z"
-      "application/*tar"
+      "application/x-rar-compressed"
+      "application/vnd.rar"
+      "application/x-7z-compressed"
+      "application/x-tar"
+      "application/gzip"
+      "application/x-bzip2"
+      "application/x-xz"
+      "application/x-zstd"
+      "application/x-compressed-tar"
     ];
     browser = [
       "text/html"
@@ -120,10 +115,10 @@ with lib; let
     ];
   };
 
-  nvim-ghostty = pkgs-stable.makeDesktopItem {
+  nvim-ghostty = pkgs.makeDesktopItem {
     name = "nvim-ghostty";
     desktopName = "Neovim (Ghostty)";
-    exec = ''ghostty --title="Neovim Editor" -e nvim %F'';
+    exec = ''${pkgs.ghostty}/bin/ghostty +new-window --title="Neovim Editor" -e nvim %F'';
     terminal = false;
     categories = [
       "Development"
@@ -132,19 +127,35 @@ with lib; let
     mimeTypes = mimeMap.code ++ mimeMap.text;
   };
 
-  associations = with lists;
-    listToAttrs (
-      flatten (mapAttrsToList (key: map (type: attrsets.nameValuePair type defaultApps."${key}")) mimeMap)
-    );
-in {
-  home.packages = [nvim-ghostty];
+  associations = lib.listToAttrs (
+    lib.flatten (
+      lib.mapAttrsToList (key: map (type: lib.nameValuePair type defaultApps.${key})) mimeMap
+    )
+  );
+in
+{
+  home.packages = [ nvim-ghostty ];
 
   xdg = {
     configFile."mimeapps.list".force = true;
     mimeApps = {
       enable = true;
       associations.added = associations;
-      defaultApplications = associations;
+      defaultApplications = lib.mapAttrs (_: lib.mkForce) associations;
+    };
+
+    userDirs = {
+      enable = true;
+      createDirectories = true;
+      desktop = null;
+      music = null;
+      publicShare = null;
+      templates = null;
+      extraConfig = {
+        NOTES = "${config.home.homeDirectory}/Notes";
+        CYBER = "${config.home.homeDirectory}/Cyber";
+        DEV = "${config.home.homeDirectory}/dev";
+      };
     };
   };
 }

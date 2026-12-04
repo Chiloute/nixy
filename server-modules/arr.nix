@@ -8,7 +8,7 @@ in {
   sops.secrets = {
     recyclarr = {
       owner = "recyclarr";
-      mode = "0777";
+      mode = "0400";
     };
     wireguard-pia = {
       group = "media";

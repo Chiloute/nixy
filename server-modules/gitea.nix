@@ -1,12 +1,12 @@
 {
   config,
-  pkgs,
+  pkgs-unstable,
   lib,
   ...
 }: let
-  inherit (import ./mk-container.nix {inherit lib config;}) mkContainer;
+  inherit (import ./mk-container.nix {inherit lib config pkgs-unstable;}) mkContainer;
   domain = config.var.domain;
-  catppuccin-gitea = pkgs.fetchzip {
+  catppuccin-gitea = pkgs-unstable.fetchzip {
     url = "https://github.com/catppuccin/gitea/releases/download/v1.0.2/catppuccin-gitea.tar.gz";
     sha256 = "sha256-rZHLORwLUfIFcB6K9yhrzr+UwdPNQVSadsw6rg8Q7gs=";
     stripRoot = false;
@@ -46,7 +46,7 @@ in {
               HTTP_PORT = 3002;
               ROOT_URL = "https://git.${domain}/";
               DOMAIN = "git.${domain}";
-              LANDING_PAGE = "/anotherhadi";
+              LANDING_PAGE = "/chiloute";
             };
             service = {
               REGISTER_MANUAL_CONFIRM = true;
@@ -63,6 +63,7 @@ in {
               DISABLE_ORGANIZATIONS_PAGE = true;
             };
             repository.DISABLE_STARS = true;
+            migrations.ALLOWED_DOMAINS = "github.com, *.github.com, gitlab.com, *.gitlab.com";
             mailer.ENABLED = false;
             api.ENABLE_SWAGGER = false;
             other.SHOW_FOOTER_VERSION = false;

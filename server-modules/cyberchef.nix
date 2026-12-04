@@ -1,20 +1,21 @@
 {
   config,
   lib,
+  pkgs-unstable,
   ...
 }: let
-  inherit (import ./mk-container.nix {inherit lib config;}) mkContainer;
+  inherit (import ./mk-container.nix {inherit lib config pkgs-unstable;}) mkContainer;
 in {
   imports = [
     (mkContainer {
       name = "cyberchef";
       hostIp = "10.233.5.1";
       containerIp = "10.233.5.2";
-      nixosConfig = {pkgs, ...}: {
+      nixosConfig = {pkgs-unstable, ...}: {
         services.nginx = {
           enable = true;
           virtualHosts."cyberchef" = {
-            root = "${pkgs.cyberchef}/share/cyberchef";
+            root = "${pkgs-unstable.cyberchef}/share/cyberchef";
             listen = [
               {
                 addr = "0.0.0.0";
