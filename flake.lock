@@ -92,11 +92,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794476966,
-        "narHash": "sha256-g5MoDnqNgDq8fUGZ3Cxmmho5DzW6CxnBIwaSBdADpGY=",
+        "lastModified": 1796424527,
+        "narHash": "sha256-ItzUYnvxY+jjfbrzL/6NYDJQBj/4TRR4DauARcPWjkM=",
         "owner": "Chiloute",
         "repo": "cyber-blog",
-        "rev": "275bccd965c80531d31abf25a7edd9d5d8e0aee2",
+        "rev": "872a7eb0bbb3fbffe305fa7cd1e3d904a9b3cba3",
         "type": "github"
       },
       "original": {
@@ -297,11 +297,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793686154,
-        "narHash": "sha256-Zb/0L3soxrkfcrywpfp0J++0WFLB3tzh0Xtx9up+VNc=",
+        "lastModified": 1795742716,
+        "narHash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk=",
         "owner": "cachix",
         "repo": "git-hooks.nix",
-        "rev": "204b6977e00caac19e2313015a598543ca7be150",
+        "rev": "26f3f17f0d64137a569aa30ad953a59ab6662be2",
         "type": "github"
       },
       "original": {
