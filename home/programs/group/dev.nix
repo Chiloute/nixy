@@ -1,8 +1,6 @@
 {
   pkgs,
   pkgs-unstable,
-  config,
-  lib,
   ...
 }:
 {
