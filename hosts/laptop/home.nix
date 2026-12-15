@@ -22,6 +22,7 @@ in
     ../../home/programs/gui/discord.nix
     ../../home/programs/gui/zen
     ../../home/programs/gui/spicetify
+    ../../home/programs/gui/thunderbird.nix
 
     ## TUI
     inputs.nvf-config.homeModules.default
